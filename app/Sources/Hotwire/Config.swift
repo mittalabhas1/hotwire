@@ -4,28 +4,23 @@ import Foundation
 /// so the file doesn't need to exist. Database credentials do NOT go here: they live in
 /// `connections.json` inside the sql folder.
 struct AppConfig: Decodable, Sendable {
-    let refreshMinutes: Int
     let numberStyle: NumberStyle
     let sqlDir: String?           // defaults to the repo's sql/ folder, else ~/.config/hotwire/sql
 
-    static let defaults = AppConfig(refreshMinutes: 5, numberStyle: .international, sqlDir: nil)
+    static let defaults = AppConfig(numberStyle: .international, sqlDir: nil)
 
     enum CodingKeys: String, CodingKey {
-        case refreshMinutes = "refresh_minutes"
         case numberStyle = "number_style"
         case sqlDir = "sql_dir"
     }
 
-    init(refreshMinutes: Int, numberStyle: NumberStyle, sqlDir: String?) {
-        self.refreshMinutes = refreshMinutes
+    init(numberStyle: NumberStyle, sqlDir: String?) {
         self.numberStyle = numberStyle
         self.sqlDir = sqlDir
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let minutes = try c.decodeIfPresent(Int.self, forKey: .refreshMinutes) ?? 5
-        refreshMinutes = min(max(minutes, 1), 1440)
         numberStyle = try c.decodeIfPresent(NumberStyle.self, forKey: .numberStyle) ?? .international
         sqlDir = try c.decodeIfPresent(String.self, forKey: .sqlDir)
     }
@@ -49,7 +44,6 @@ enum ConfigStore {
 
     static let template = """
     {
-      "refresh_minutes": 5,
       "number_style": "international"
     }
 

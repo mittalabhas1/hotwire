@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         reload()
         Log.write("launch: macOS \(ProcessInfo.processInfo.operatingSystemVersionString), touchbar_api=\(SystemTouchBar.isAvailable), "
-            + "sql_dir=\(config.sqlDirectory.path), settings=\(ConfigStore.url.path), refresh=\(config.refreshMinutes)min, log=\(Log.url.path)")
+            + "sql_dir=\(config.sqlDirectory.path), settings=\(ConfigStore.url.path), refresh=\(refreshMinutes)min, log=\(Log.url.path)")
         if ConnectionStore.createTemplateIfMissing(in: config.sqlDirectory) { editConnections() }
         refresh()
     }
@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             connectionsError = error.localizedDescription
             Log.write("connections error: \(error.localizedDescription)")
         }
-        scheduleTimer(minutes: config.refreshMinutes)
+        scheduleTimer(minutes: refreshMinutes)
 
         let files = Set(available.map(\.file))
         tiles = tiles.filter { files.contains($0.key) }
@@ -151,6 +151,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Chosen from the "Refresh Every" menu, remembered in UserDefaults. Default 5 minutes.
+    private var refreshMinutes: Int {
+        let chosen = UserDefaults.standard.integer(forKey: "refreshMinutes")
+        return chosen > 0 ? min(chosen, 1440) : 5
+    }
+
+    @objc private func setRefreshInterval(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(sender.tag, forKey: "refreshMinutes")
+        Log.write("refresh interval set to \(refreshMinutes) min")
+        scheduleTimer(minutes: refreshMinutes)
+    }
+
     private func scheduleTimer(minutes: Int) {
         guard minutes != timerMinutes else { return }
         timerMinutes = minutes
@@ -198,7 +210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var isStale: Bool {
         guard let lastUpdated else { return false }
         return enabled.contains { errors[$0.file] != nil }
-            || Date().timeIntervalSince(lastUpdated) > TimeInterval(config.refreshMinutes * 60 * 3)
+            || Date().timeIntervalSince(lastUpdated) > TimeInterval(refreshMinutes * 60 * 3)
     }
 
     private var lastRenderLog = ""
@@ -280,6 +292,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             parent.submenu = sub
             menu.addItem(parent)
         }
+        let every = NSMenu()
+        for m in [1, 2, 5, 10, 15, 30, 60] {
+            let item = every.addItem(withTitle: m == 60 ? "1 hour" : m == 1 ? "1 minute" : "\(m) minutes" + (m == 5 ? " (default)" : ""),
+                                     action: #selector(setRefreshInterval(_:)), keyEquivalent: "")
+            item.target = self; item.tag = m
+            item.state = refreshMinutes == m ? .on : .off
+        }
+        let everyParent = NSMenuItem(title: "Refresh Every (\(refreshMinutes) min)", action: nil, keyEquivalent: "")
+        everyParent.submenu = every
+        menu.addItem(everyParent)
         add(menu, "Edit Settings…", #selector(editConfig), "")
         add(menu, "Open Log", #selector(openLog), "")
         let login = add(menu, "Launch at Login", #selector(toggleLaunchAtLogin), "")

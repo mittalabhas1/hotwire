@@ -112,8 +112,10 @@ A column named `<x>__prev` is not shown. It is compared with `<x>` and drawn as 
 `~/.config/hotwire/config.json` is optional (menu: *Edit Settings…*):
 
 ```json
-{ "refresh_minutes": 5, "number_style": "international", "sql_dir": "~/path/to/queries" }
+{ "number_style": "international", "sql_dir": "~/path/to/queries" }
 ```
+
+How often queries run (default 5 minutes) is chosen from the menu under *Refresh Every*, not in this file.
 
 `number_style` switches large numbers between international (`1.2M`, `1,203,456`) and Indian (`12.4L`, `12,03,456`). `sql_dir` is only needed if your queries live somewhere other than this repo's `sql/` folder.
 
