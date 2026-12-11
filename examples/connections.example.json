@@ -1,0 +1,24 @@
+{
+  "default": "main",
+  "connections": {
+    "main": {
+      "type": "postgres",
+      "host": "db.yourcompany.com",
+      "port": 5432,
+      "database": "app",
+      "user": "hotwire_readonly",
+      "sslmode": "require"
+    },
+    "shop": {
+      "type": "mysql",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "database": "shop",
+      "user": "hotwire_readonly"
+    },
+    "local": {
+      "type": "sqlite",
+      "path": "~/data/app.db"
+    }
+  }
+}

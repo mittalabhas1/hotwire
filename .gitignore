@@ -1,0 +1,7 @@
+.build/
+app/build/
+.DS_Store
+
+# Your own queries stay local. The folder itself is kept in git.
+sql/*
+!sql/.gitkeep
